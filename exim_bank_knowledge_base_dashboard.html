@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Base de Connaissances — Exim Bank Djibouti Chatbot</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #0A2342;
+    --accent: #E8B30C;
+    --accent2: #2B7DD6;
+    --success: #22C55E;
+    --warn: #F59E0B;
+    --danger: #EF4444;
+    --bg: #F0F4FA;
+    --card: #FFFFFF;
+    --text: #1A1A2E;
+    --muted: #64748B;
+    --border: #E2E8F0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+  header {
+    background: var(--primary); padding: 0 2rem; position: sticky; top: 0; z-index: 100;
+    box-shadow: 0 4px 20px rgba(10,35,66,0.25); display: flex; align-items: center;
+    justify-content: space-between; height: 68px;
+  }
+  .header-logo { display: flex; align-items: center; gap: 12px; }
+  .logo-icon {
+    width: 42px; height: 42px; background: var(--accent); border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif; font-weight: 800; font-size: 18px; color: var(--primary);
+  }
+  .header-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.1rem; color: white; letter-spacing: 0.02em; }
+  .header-sub { font-size: 0.7rem; color: rgba(255,255,255,0.55); letter-spacing: 0.05em; text-transform: uppercase; }
+  .header-badge { background: var(--accent); color: var(--primary); padding: 4px 12px; border-radius: 20px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+  .container { max-width: 1300px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+  .stat-card { background: var(--card); border-radius: 16px; padding: 1.2rem 1.4rem; border: 1px solid var(--border); position: relative; overflow: hidden; }
+  .stat-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: var(--accent); }
+  .stat-card.blue::before { background: var(--accent2); }
+  .stat-card.green::before { background: var(--success); }
+  .stat-card.warn::before { background: var(--warn); }
+  .stat-card.red::before { background: var(--danger); }
+  .stat-number { font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 800; color: var(--primary); }
+  .stat-label { font-size: 0.78rem; color: var(--muted); margin-top: 2px; font-weight: 500; }
+  .tabs { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+  .tab-btn { padding: 8px 18px; border-radius: 30px; border: 2px solid var(--border); background: var(--card); font-family: 'Inter', sans-serif; font-size: 0.82rem; font-weight: 600; cursor: pointer; transition: all 0.2s; color: var(--muted); }
+  .tab-btn.active, .tab-btn:hover { background: var(--primary); color: white; border-color: var(--primary); }
+  .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem; }
+  .section-title { font-family: 'Syne', sans-serif; font-size: 1.25rem; font-weight: 700; color: var(--primary); }
+  .section-badge { background: var(--primary); color: white; font-size: 0.72rem; font-weight: 600; padding: 4px 12px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .search-box { background: var(--card); border: 2px solid var(--border); border-radius: 12px; padding: 10px 16px; font-size: 0.9rem; width: 100%; max-width: 380px; outline: none; font-family: 'Inter', sans-serif; transition: border-color 0.2s; }
+  .search-box:focus { border-color: var(--accent2); }
+  .table-container { background: var(--card); border-radius: 16px; border: 1px solid var(--border); overflow: hidden; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+  thead { background: var(--primary); color: white; }
+  thead th { padding: 12px 14px; text-align: left; font-family: 'Syne', sans-serif; font-weight: 600; font-size: 0.75rem; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; }
+  tbody tr { border-bottom: 1px solid var(--border); transition: background 0.15s; }
+  tbody tr:hover { background: #F8FAFF; }
+  tbody td { padding: 11px 14px; vertical-align: top; }
+  .cat-badge { display: inline-block; padding: 3px 9px; border-radius: 20px; font-size: 0.7rem; font-weight: 600; background: #EFF6FF; color: var(--accent2); white-space: nowrap; }
+  .conf-badge { display: inline-flex; align-items: center; gap: 5px; font-size: 0.75rem; font-weight: 600; }
+  .conf-dot { width: 8px; height: 8px; border-radius: 50%; }
+  .verify-badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; }
+  .verify-yes { background: #FEF3C7; color: #92400E; }
+  .verify-no { background: #DCFCE7; color: #166534; }
+  .faq-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 1rem; }
+  .faq-card { background: var(--card); border-radius: 16px; border: 1px solid var(--border); padding: 1.3rem; transition: box-shadow 0.2s, transform 0.2s; cursor: pointer; }
+  .faq-card:hover { box-shadow: 0 8px 24px rgba(10,35,66,0.1); transform: translateY(-2px); }
+  .faq-card.expanded { border-color: var(--accent2); }
+  .faq-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.6rem; }
+  .faq-intent { font-family: 'Syne', sans-serif; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent2); background: #EFF6FF; padding: 2px 8px; border-radius: 8px; }
+  .faq-q { font-weight: 600; font-size: 0.9rem; margin-bottom: 0.5rem; color: var(--primary); }
+  .faq-r { font-size: 0.82rem; color: var(--muted); line-height: 1.6; white-space: pre-line; }
+  .faq-patterns { margin-top: 0.8rem; display: none; }
+  .faq-card.expanded .faq-patterns { display: block; }
+  .faq-patterns-title { font-size: 0.72rem; font-weight: 600; color: var(--muted); margin-bottom: 0.4rem; text-transform: uppercase; }
+  .pattern-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .chip { background: #F1F5F9; color: var(--text); font-size: 0.7rem; padding: 3px 9px; border-radius: 20px; font-weight: 500; }
+  .expand-icon { font-size: 1.1rem; color: var(--muted); flex-shrink: 0; transition: transform 0.2s; }
+  .faq-card.expanded .expand-icon { transform: rotate(45deg); }
+  .json-view { background: #0D1117; border-radius: 16px; padding: 1.5rem; overflow: auto; max-height: 600px; position: relative; }
+  .json-view pre { font-family: 'Courier New', monospace; font-size: 0.8rem; color: #E6EDF3; line-height: 1.7; }
+  .copy-btn { position: sticky; top: 0; float: right; background: var(--accent); color: var(--primary); border: none; padding: 6px 14px; border-radius: 8px; font-weight: 700; font-size: 0.75rem; cursor: pointer; font-family: 'Inter', sans-serif; }
+  .sim-container { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+  @media (max-width: 768px) { .sim-container { grid-template-columns: 1fr; } }
+  .whatsapp-mock { background: #E5DDD5; border-radius: 20px; overflow: hidden; max-height: 620px; display: flex; flex-direction: column; box-shadow: 0 10px 40px rgba(0,0,0,0.12); }
+  .wa-header { background: #25D366; padding: 14px 16px; display: flex; align-items: center; gap: 12px; }
+  .wa-avatar { width: 42px; height: 42px; background: var(--accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; color: var(--primary); font-family: 'Syne', sans-serif; flex-shrink: 0; }
+  .wa-name { color: white; font-weight: 700; font-size: 0.95rem; }
+  .wa-status { color: rgba(255,255,255,0.8); font-size: 0.72rem; }
+  .wa-messages { flex: 1; overflow-y: auto; padding: 16px 14px; display: flex; flex-direction: column; gap: 10px; }
+  .msg { max-width: 82%; padding: 9px 13px; border-radius: 12px; font-size: 0.83rem; line-height: 1.5; position: relative; white-space: pre-line; }
+  .msg-user { background: #DCF8C6; align-self: flex-end; border-bottom-right-radius: 4px; color: #1a1a1a; }
+  .msg-bot { background: white; align-self: flex-start; border-bottom-left-radius: 4px; color: #1a1a1a; }
+  .msg-time { font-size: 0.65rem; color: #999; text-align: right; margin-top: 4px; }
+  .wa-input { background: white; padding: 10px 14px; display: flex; gap: 8px; align-items: center; }
+  .wa-input input { flex: 1; border: none; outline: none; font-size: 0.85rem; font-family: 'Inter', sans-serif; background: #F0F2F5; padding: 8px 14px; border-radius: 20px; }
+  .wa-send { width: 38px; height: 38px; background: #25D366; border: none; border-radius: 50%; color: white; cursor: pointer; font-size: 1rem; }
+  .scenarios-panel { background: var(--card); border-radius: 16px; border: 1px solid var(--border); padding: 1.2rem; overflow-y: auto; max-height: 620px; }
+  .scenario-title { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700; margin-bottom: 1rem; color: var(--primary); }
+  .scenario-item { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 8px; cursor: pointer; transition: all 0.2s; }
+  .scenario-item:hover, .scenario-item.active { background: #EFF6FF; border-color: var(--accent2); }
+  .sc-label { font-weight: 600; font-size: 0.82rem; color: var(--primary); }
+  .sc-q { font-size: 0.75rem; color: var(--muted); margin-top: 3px; }
+  .sc-type { display: inline-block; font-size: 0.65rem; font-weight: 700; padding: 2px 8px; border-radius: 20px; margin-bottom: 5px; text-transform: uppercase; }
+  .sc-type.normal { background: #DCFCE7; color: #166534; }
+  .sc-type.complex { background: #FEE2E2; color: #991B1B; }
+  .sc-type.info { background: #DBEAFE; color: #1E40AF; }
+  .rag-card { background: var(--card); border-radius: 16px; border: 1px solid var(--border); padding: 1.4rem; margin-bottom: 1rem; transition: box-shadow 0.2s; }
+  .rag-card:hover { box-shadow: 0 4px 16px rgba(10,35,66,0.08); }
+  .rag-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem; color: var(--primary); margin-bottom: 0.5rem; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .rag-cat { font-size: 0.7rem; font-weight: 600; padding: 2px 10px; border-radius: 20px; background: #EFF6FF; color: var(--accent2); }
+  .rag-content { font-size: 0.83rem; line-height: 1.7; color: #374151; margin-bottom: 0.8rem; }
+  .rag-keywords { display: flex; flex-wrap: wrap; gap: 5px; }
+  .kw { background: #F1F5F9; color: var(--muted); font-size: 0.7rem; padding: 2px 9px; border-radius: 12px; font-weight: 500; }
+  .source-card { background: var(--card); border-radius: 12px; border: 1px solid var(--border); padding: 1rem 1.2rem; display: flex; align-items: center; gap: 1rem; margin-bottom: 0.6rem; flex-wrap: wrap; }
+  .source-icon { font-size: 1.5rem; flex-shrink: 0; }
+  .source-name { font-weight: 600; font-size: 0.88rem; color: var(--primary); }
+  .source-url { font-size: 0.72rem; color: var(--accent2); }
+  .source-rel { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+  .score-bar { display: flex; align-items: center; gap: 8px; margin-left: auto; flex-shrink: 0; }
+  .score-track { width: 80px; height: 6px; background: var(--border); border-radius: 10px; overflow: hidden; }
+  .score-fill { height: 100%; border-radius: 10px; }
+  .score-val { font-size: 0.75rem; font-weight: 700; color: var(--text); min-width: 30px; }
+  .analysis-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
+  .analysis-card { background: var(--card); border-radius: 16px; border: 1px solid var(--border); padding: 1.3rem; }
+  .analysis-card-icon { font-size: 1.8rem; margin-bottom: 0.6rem; }
+  .analysis-card-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.95rem; color: var(--primary); margin-bottom: 0.6rem; }
+  .analysis-card ul { padding-left: 1.1rem; }
+  .analysis-card li { font-size: 0.82rem; color: #374151; margin-bottom: 0.35rem; line-height: 1.5; }
+  .hidden { display: none; }
+  .section { animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  .footer { text-align: center; font-size: 0.75rem; color: var(--muted); padding: 2rem 0 1rem; }
+</style>
+</head>
+<body>
+<header>
+  <div class="header-logo">
+    <div class="logo-icon">EB</div>
+    <div>
+      <div class="header-title">Exim Bank Djibouti — Base de Connaissances</div>
+      <div class="header-sub">Chatbot WhatsApp · WassapIA · v1.0 · Avril 2025</div>
+    </div>
+  </div>
+  <div class="header-badge">🤖 Chatbot Ready</div>
+</header>
+<div class="container">
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-number">27</div><div class="stat-label">Intents définis</div></div>
+    <div class="stat-card blue"><div class="stat-number">9</div><div class="stat-label">Catégories</div></div>
+    <div class="stat-card green"><div class="stat-number">30</div><div class="stat-label">Scénarios simulation</div></div>
+    <div class="stat-card warn"><div class="stat-number">10</div><div class="stat-label">Données à vérifier</div></div>
+    <div class="stat-card red"><div class="stat-number">7</div><div class="stat-label">Sources utilisées</div></div>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showSection('table',this)">📊 Tableau</button>
+    <button class="tab-btn" onclick="showSection('faq',this)">💬 FAQ Chatbot</button>
+    <button class="tab-btn" onclick="showSection('json',this)">⚙️ JSON IA</button>
+    <button class="tab-btn" onclick="showSection('rag',this)">📚 Base RAG</button>
+    <button class="tab-btn" onclick="showSection('sim',this)">🤖 Simulation</button>
+    <button class="tab-btn" onclick="showSection('sources',this)">🔗 Sources</button>
+    <button class="tab-btn" onclick="showSection('analyse',this)">📈 Analyse</button>
+  </div>
+
+  <!-- TABLE -->
+  <div id="section-table" class="section">
+    <div class="section-header">
+      <div class="section-title">📊 Tableau Structuré des Connaissances</div>
+      <input type="text" class="search-box" placeholder="🔍 Rechercher..." oninput="filterTable(this.value)">
+    </div>
+    <div class="table-container">
+      <table id="main-table">
+        <thead><tr><th>#</th><th>Catégorie</th><th>Intent</th><th>Question client</th><th>Réponse WhatsApp</th><th>Confiance</th><th>À vérifier</th><th>Source</th></tr></thead>
+        <tbody id="table-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- FAQ -->
+  <div id="section-faq" class="section hidden">
+    <div class="section-header">
+      <div class="section-title">💬 Base FAQ Optimisée Chatbot</div>
+      <span class="section-badge">27 Intents</span>
+    </div>
+    <div class="faq-grid" id="faq-grid"></div>
+  </div>
+
+  <!-- JSON -->
+  <div id="section-json" class="section hidden">
+    <div class="section-header">
+      <div class="section-title">⚙️ Format JSON — Prêt pour IA</div>
+      <span class="section-badge">WassapIA Ready</span>
+    </div>
+    <div class="json-view">
+      <button class="copy-btn" onclick="copyJson(event)">📋 Copier JSON</button>
+      <pre id="json-display"></pre>
+    </div>
+  </div>
+
+  <!-- RAG -->
+  <div id="section-rag" class="section hidden">
+    <div class="section-header">
+      <div class="section-title">📚 Base de Connaissances RAG</div>
+      <span class="section-badge">RAG Ready</span>
+    </div>
+    <div id="rag-container"></div>
+  </div>
+
+  <!-- SIM -->
+  <div id="section-sim" class="section hidden">
+    <div class="section-header">
+      <div class="section-title">🤖 Simulation Conversation WhatsApp</div>
+      <span class="section-badge">30 Scénarios</span>
+    </div>
+    <div class="sim-container">
+      <div class="scenarios-panel">
+        <div class="scenario-title">📋 Sélectionnez un scénario</div>
+        <div id="scenarios-list"></div>
+      </div>
+      <div class="whatsapp-mock">
+        <div class="wa-header">
+          <div class="wa-avatar">EB</div>
+          <div><div class="wa-name">Exim Bank Djibouti 🏦</div><div class="wa-status">✓ Service Client · En ligne</div></div>
+        </div>
+        <div class="wa-messages" id="wa-messages">
+          <div class="msg msg-bot">👋 Bienvenue chez <b>Exim Bank Djibouti</b> !<br>Comment puis-je vous aider ?<br><br>➡️ Choisissez un scénario ou tapez un message.<div class="msg-time">08:00</div></div>
+        </div>
+        <div class="wa-input">
+          <input type="text" placeholder="Tapez un message..." id="wa-input-field" onkeydown="if(event.key==='Enter')sendMsg()">
+          <button class="wa-send" onclick="sendMsg()">➤</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SOURCES -->
+  <div id="section-sources" class="section hidden">
+    <div class="section-header"><div class="section-title">🔗 Sources & Fiabilité</div></div>
+    <div id="sources-container"></div>
+  </div>
+
+  <!-- ANALYSE -->
+  <div id="section-analyse" class="section hidden">
+    <div class="section-header"><div class="section-title">📈 Analyse Business & Opportunités</div></div>
+    <div class="analysis-grid" id="analysis-grid"></div>
+  </div>
+</div>
+<div class="footer">Base de connaissances Exim Bank Djibouti · Générée le 15 Avril 2025 · Usage : WassapIA Chatbot WhatsApp<br>⚠️ Données à vérifier manuellement avant déploiement en production</div>
+
+<script>
+const intents = [
+  {id:1,tag:"salutation",cat:"Général",q:"Bonjour / Salut",patterns:["Bonjour","Salut","Hello","Bonsoir","Salam","Coucou"],r:"👋 Bonjour ! Bienvenue chez Exim Bank Djibouti. Comment puis-je vous aider aujourd'hui ?",conf:0.99,av:false,src:"Standard"},
+  {id:2,tag:"au_revoir",cat:"Général",q:"Au revoir / Merci",patterns:["Au revoir","Merci","Bye","À bientôt","Bonne journée"],r:"À bientôt ! Merci de faire confiance à Exim Bank Djibouti 🌟",conf:0.99,av:false,src:"Standard"},
+  {id:3,tag:"presentation_banque",cat:"Informations générales",q:"C'est quoi Exim Bank ?",patterns:["C'est quoi Exim Bank ?","Parlez-moi de la banque","Qui êtes-vous ?","Présentation banque"],r:"🏦 Exim Bank Djibouti est une banque commerciale privée opérant depuis 2012. Filiale d'Exim Bank Tanzania, nous sommes dans le Top 4 des plus grandes banques du pays !",conf:0.97,av:false,src:"Wikipedia / LinkedIn"},
+  {id:4,tag:"contacts_agences",cat:"Contacts",q:"Comment vous contacter ?",patterns:["Numéro de téléphone","Adresse agence","Horaires","Téléphone banque","Email"],r:"📞 21 35 15 14 | 📱 +253 77 66 69 69\n📧 contact@eximbank-dj.com\n🏢 Av. G. Clémenceau, Bâtiment Ougoul, Djibouti",conf:0.92,av:true,src:"Chambre de Commerce DJ"},
+  {id:5,tag:"ouvrir_compte",cat:"Comptes bancaires",q:"Comment ouvrir un compte ?",patterns:["Je veux ouvrir un compte","Créer un compte","Documents pour compte","Nouveau compte"],r:"Rendez-vous en agence avec : ✅ Pièce d'identité valide ✅ Justificatif de domicile ✅ Photos d'identité. Nos conseillers vous guident sur place ! 😊",conf:0.85,av:true,src:"Site officiel"},
+  {id:6,tag:"compte_courant",cat:"Comptes bancaires",q:"Qu'est-ce qu'un compte courant ?",patterns:["Compte courant","Services compte courant","Ouvrir compte courant"],r:"💳 Compte courant = Carte Faida Mastercard + chéquier + virements + paiements en ligne + Internet Banking. Tout pour votre quotidien !",conf:0.92,av:false,src:"Site officiel"},
+  {id:7,tag:"compte_salarie",cat:"Comptes bancaires",q:"C'est quoi le compte salarié ?",patterns:["Compte salarié","Compte employé","Recevoir salaire"],r:"Compte salarié Exim Bank : solution polyvalente pour salariés 💼 Gérez dépenses, paiements, avec carte Faida incluse. Passez en agence !",conf:0.90,av:false,src:"Site officiel"},
+  {id:8,tag:"compte_epargne",cat:"Comptes bancaires",q:"Je veux épargner mon argent",patterns:["Compte épargne","Épargner","Comment économiser","Taux épargne"],r:"💰 Comptes épargne à rendement élevé disponibles ! Fixez vos objectifs et économisez chaque semaine 📈 Venez en agence pour les taux actuels.",conf:0.85,av:true,src:"Site officiel / LinkedIn"},
+  {id:9,tag:"carte_faida",cat:"Cartes bancaires",q:"C'est quoi la carte Faida ?",patterns:["Carte Faida","Carte bancaire","Mastercard Exim","Obtenir carte"],r:"💳 Carte Faida Mastercard SANS FRAIS :\n🌍 Retrait +100 000 ATM dans le monde\n🛒 Paiement chez +24 millions de commerces\n📱 Sans contact & achats en ligne !",conf:0.96,av:false,src:"Site officiel"},
+  {id:10,tag:"bloquer_carte",cat:"Cartes bancaires",q:"J'ai perdu ma carte / carte volée",patterns:["Bloquer ma carte","Carte perdue","Carte volée","Opposition carte","Carte bloquée"],r:"🚨 URGENCE : Appelez VITE le 21 35 15 14 ou +253 77 66 69 69 pour faire opposition.\nN'attendez pas — votre argent est protégé ! 🔒",conf:0.90,av:true,src:"Google Play / LinkedIn"},
+  {id:11,tag:"changer_pin",cat:"Cartes bancaires",q:"Comment changer mon code PIN ?",patterns:["Changer PIN","Modifier code","Oublié PIN","Nouveau code carte"],r:"🔐 Pour changer ton PIN Faida : va à un ATM Exim Bank et suis les instructions à l'écran. Simple, rapide, sécurisé !",conf:0.95,av:false,src:"LinkedIn"},
+  {id:12,tag:"pret_consommation",cat:"Crédits & Prêts",q:"Je veux un prêt personnel",patterns:["Prêt personnel","Crédit consommation","Besoin d'argent","Financement personnel","Emprunt"],r:"💰 Prêts sur mesure, taux compétitifs, modalités flexibles ! Pour tout projet personnel. Appelez le 21 35 15 14 pour étudier votre dossier 😊",conf:0.85,av:true,src:"Site officiel / LinkedIn"},
+  {id:13,tag:"pret_vehicule",cat:"Crédits & Prêts",q:"Je veux acheter une voiture à crédit",patterns:["Prêt voiture","Crédit auto","Acheter voiture","Financement véhicule"],r:"🚗 Crédit auto Exim Bank : procédures rapides, taux attractifs !\nCitadine, berline ou SUV, on finance !\nDevis gratuit → contact@eximbank-dj.com ou 21 35 15 14",conf:0.93,av:true,src:"LinkedIn / Site officiel"},
+  {id:14,tag:"transfert_international",cat:"Transferts",q:"Envoyer de l'argent à l'étranger",patterns:["Transfert international","Virement international","Envoyer argent étranger","SWIFT","Diaspora"],r:"🌍 Transferts internationaux Exim Bank :\n⚡ Traité le JOUR MÊME\n📩 Copie SWIFT sous 24h\n✅ Bénéficiaire reçoit sous 48h max\n💶 Meilleurs taux euro + frais réduits !",conf:0.97,av:false,src:"Site officiel"},
+  {id:15,tag:"transfert_interne",cat:"Transferts",q:"Virement local à Djibouti",patterns:["Virement Djibouti","Transfert local","Envoyer argent localement","Virement interne"],r:"💸 Virements internes disponibles 24h/24 via l'appli mobile ou Internet Banking. Immédiat et sans frais entre comptes Exim !",conf:0.90,av:false,src:"Google Play / Site officiel"},
+  {id:16,tag:"internet_banking",cat:"Services digitaux",q:"Application mobile Exim Bank",patterns:["Application mobile","Internet Banking","App Exim","Banque en ligne","Télécharger appli"],r:"📱 L'app Exim Bank est sur Android & iOS !\n✅ Solde en temps réel\n✅ Virements 24h/24\n✅ Relevés PDF/Excel\n✅ Demande chéquier\n✅ Localiser ATM\nTout depuis ton téléphone ! 🚀",conf:0.96,av:false,src:"Google Play"},
+  {id:17,tag:"whatsapp_banking",cat:"Services digitaux",q:"WhatsApp Banking disponible ?",patterns:["WhatsApp Banking","Service WhatsApp","Banking via WhatsApp"],r:"💬 Oui ! Exim Bank propose le WhatsApp Banking. Contactez-nous au 21 35 15 14 pour activer le service sur votre numéro 😊",conf:0.80,av:true,src:"ZoomInfo"},
+  {id:18,tag:"alertes_sms",cat:"Services digitaux",q:"Activer les alertes SMS",patterns:["Alertes SMS","Notification transaction","SMS banque","Recevoir SMS"],r:"📲 Les alertes SMS vous notifient en temps réel pour chaque transaction. Activez le service en agence ou contactez le +253 77 66 69 69 🔔",conf:0.85,av:true,src:"ZoomInfo"},
+  {id:19,tag:"services_entreprises",cat:"Entreprises",q:"Services bancaires pour les entreprises",patterns:["Compte entreprise","Services professionnels","Banque PME","Compte société"],r:"🏢 Solutions entreprises Exim Bank :\n✅ Compte pro\n✅ Collateral Finance (zone franche)\n✅ Paiements portuaires DPCS\n✅ Transferts internationaux\n✅ Internet Banking Corporate\nAppelez le 21 35 15 14 💼",conf:0.93,av:false,src:"LinkedIn"},
+  {id:20,tag:"zone_franche",cat:"Entreprises",q:"Agence DIFTZ / Zone Franche",patterns:["Zone franche","DIFTZ","Free Zone","Agence zone franche"],r:"🏭 Exim Bank a une agence dans la DIFTZ ! Financement de stock, paiements douaniers, services Free-Zone. On s'en occupe ! 💼",conf:0.95,av:false,src:"DIFTZ website"},
+  {id:21,tag:"reclamation",cat:"Service client",q:"Je veux faire une réclamation",patterns:["Réclamation","Problème compte","Transaction erronée","Je suis mécontent","Erreur sur compte"],r:"😔 Désolé pour ce problème ! Contactez-nous :\n📞 +253 77 66 69 69\n📧 customerservicedj@eximbank-dj.com\n🏢 Ou passez en agence\nOn règle ça rapidement ! 🔧",conf:0.90,av:false,src:"Google Play / Site officiel"},
+  {id:22,tag:"chequier",cat:"Chèques",q:"Comment demander un chéquier ?",patterns:["Demande chéquier","Commander chèques","Obtenir chéquier","Chéquier"],r:"📔 Demande de chéquier disponible via l'appli mobile Exim Bank ou directement en agence. Simple et rapide !",conf:0.95,av:false,src:"Google Play"},
+  {id:23,tag:"releve_compte",cat:"Gestion compte",q:"Voir mon relevé de compte",patterns:["Relevé de compte","Historique transactions","Extrait de compte","Mes opérations"],r:"📊 Relevé disponible :\n📱 Via l'application Exim Bank\n💻 Via Internet Banking\n🏢 En agence\nTéléchargeable en PDF ou Excel directement ! 👍",conf:0.97,av:false,src:"Google Play"},
+  {id:24,tag:"solde_compte",cat:"Gestion compte",q:"Consulter mon solde",patterns:["Mon solde","Vérifier solde","Combien j'ai","Solde compte"],r:"💰 Consultez votre solde 24h/24 :\n📱 Application Exim Bank\n💻 retail.eximban-dj.com\n🏧 ATM Exim Bank\n📞 +253 77 66 69 69 ⏰",conf:0.97,av:false,src:"Google Play"},
+  {id:25,tag:"inscription_ib",cat:"Services digitaux",q:"S'inscrire à Internet Banking",patterns:["S'inscrire Internet Banking","Activer compte en ligne","Comment utiliser appli"],r:"Pour accéder à Internet Banking :\n1️⃣ Passe en agence pour t'inscrire\n2️⃣ Télécharge l'app (Android/iOS)\n3️⃣ Connecte-toi sur retail.eximban-dj.com 💻",conf:0.95,av:false,src:"Google Play"},
+  {id:26,tag:"groupe_exim",cat:"Informations générales",q:"Exim Bank est une banque tanzanienne ?",patterns:["Groupe Exim","Exim Tanzania","Présence internationale","Filiales Exim"],r:"🌍 Exim Bank est un groupe East Africa présent en :\n🇹🇿 Tanzanie (siège) · 🇩🇯 Djibouti · 🇰🇲 Comores · 🇺🇬 Ouganda\nActifs : +3,3 Mrd USD ! Soutenu par IFC, FMO, PROPARCO 💪",conf:0.97,av:false,src:"Wikipedia / LinkedIn"},
+  {id:27,tag:"non_compris",cat:"Fallback",q:"[Question non reconnue]",patterns:[],r:"Hmm, je n'ai pas bien compris 🤔 Reformulez svp ou appelez directement le 21 35 15 14 pour parler à un conseiller !",conf:1.0,av:false,src:"Standard"}
+];
+
+const scenarios=[
+  {label:"Ouverture de compte",q:"Comment ouvrir un compte Exim Bank ?",type:"info",tag:"ouvrir_compte"},
+  {label:"Vérifier son solde",q:"Quel est mon solde actuel ?",type:"normal",tag:"solde_compte"},
+  {label:"Carte Faida",q:"C'est quoi la carte Faida Mastercard ?",type:"info",tag:"carte_faida"},
+  {label:"Transfert international",q:"Je veux envoyer de l'argent en France urgence",type:"complex",tag:"transfert_international"},
+  {label:"Carte perdue",q:"J'ai perdu ma carte bancaire !",type:"complex",tag:"bloquer_carte"},
+  {label:"Prêt voiture",q:"Je veux acheter une voiture avec un crédit",type:"info",tag:"pret_vehicule"},
+  {label:"App mobile",q:"Comment télécharger l'application Exim Bank ?",type:"normal",tag:"internet_banking"},
+  {label:"Réclamation",q:"Il y a une erreur sur mon compte, je suis mécontent !",type:"complex",tag:"reclamation"},
+  {label:"Épargne",q:"Je veux épargner mon argent chaque mois",type:"info",tag:"compte_epargne"},
+  {label:"Relevé de compte",q:"Comment voir mon historique de transactions ?",type:"normal",tag:"releve_compte"},
+  {label:"PIN oublié",q:"J'ai oublié mon code PIN de carte",type:"complex",tag:"changer_pin"},
+  {label:"Prêt urgent",q:"J'ai besoin d'un prêt urgent pour projet perso",type:"complex",tag:"pret_consommation"},
+  {label:"Services entreprise",q:"J'ai une PME, quels services bancaires avez-vous ?",type:"info",tag:"services_entreprises"},
+  {label:"Bonjour",q:"Bonjour !",type:"normal",tag:"salutation"},
+  {label:"Groupe Exim",q:"Exim Bank c'est une banque tanzanienne ?",type:"info",tag:"groupe_exim"},
+  {label:"Virement local",q:"Comment envoyer de l'argent à quelqu'un à Djibouti ?",type:"normal",tag:"transfert_interne"},
+  {label:"WhatsApp Banking",q:"Avez-vous un service WhatsApp Banking ?",type:"info",tag:"whatsapp_banking"},
+  {label:"Commander chéquier",q:"Comment commander un chéquier ?",type:"normal",tag:"chequier"},
+  {label:"Zone franche",q:"Avez-vous une agence à la zone franche DIFTZ ?",type:"info",tag:"zone_franche"},
+  {label:"Adresse agence",q:"Où se trouve votre agence principale ?",type:"normal",tag:"contacts_agences"},
+  {label:"Compte courant",q:"C'est quoi un compte courant chez Exim Bank ?",type:"info",tag:"compte_courant"},
+  {label:"Inscription en ligne",q:"Comment m'inscrire à Internet Banking Exim ?",type:"normal",tag:"inscription_ib"},
+  {label:"Alertes SMS",q:"Comment activer les alertes SMS sur mon compte ?",type:"info",tag:"alertes_sms"},
+  {label:"Compte salarié",q:"J'ai un emploi, quel compte est fait pour moi ?",type:"info",tag:"compte_salarie"},
+  {label:"Carte bloquée",q:"Ma carte est bloquée, que faire ?",type:"complex",tag:"bloquer_carte"},
+  {label:"Présentation banque",q:"Parlez-moi d'Exim Bank Djibouti",type:"info",tag:"presentation_banque"},
+  {label:"Au revoir",q:"Merci pour l'info, bonne journée !",type:"normal",tag:"au_revoir"},
+  {label:"Transfert urgent",q:"Je dois envoyer de l'argent aujourd'hui en urgence",type:"complex",tag:"transfert_international"},
+  {label:"Question inconnue",q:"Est-ce que vous vendez des assurances vie ?",type:"complex",tag:"non_compris"},
+  {label:"Financement matériel",q:"Je veux financer l'achat de matériel professionnel",type:"info",tag:"services_entreprises"}
+];
+
+const ragBlocks=[
+  {titre:"Présentation Générale",cat:"Informations générales",contenu:"Exim Bank Djibouti SA (EBD) est une banque commerciale privée opérant à Djibouti depuis 2012. Filiale à 100% d'Exim Bank Tanzania (meilleure banque retail East Africa 2017-2018-2019), EBD figure dans le Top 4 des plus grandes banques du pays. Fondée en 2010, licence bancaire en mars 2011. Le Groupe Exim Bank East Africa est présent en Tanzanie, Djibouti, Comores et Ouganda avec un bureau de représentation en Éthiopie. Actifs totaux du groupe : +3,3 milliards USD. Soutenu par IFC, FMO, PROPARCO, NORFUND. Membre du Global Banking Alliance (GBA).",mots_cles:["Exim Bank","Djibouti","banque commerciale","Tanzania","Top 4","GBA","IFC","FMO","PROPARCO"]},
+  {titre:"Comptes Bancaires Particuliers",cat:"Comptes bancaires",contenu:"Exim Bank Djibouti propose trois types de comptes pour les particuliers. (1) Compte courant : carte Faida Mastercard, chéquier, virements locaux/internationaux, paiements en ligne, Internet Banking. (2) Compte salarié : conçu pour les employés souhaitant recevoir leur salaire et gérer leurs finances quotidiennes. (3) Compte épargne personnel : rendement élevé, objectifs d'épargne personnalisés. L'ouverture se fait en agence avec pièce d'identité valide, justificatif de domicile et photos récentes.",mots_cles:["compte courant","compte salarié","compte épargne","ouvrir compte","pièce d'identité","justificatif","carte Faida","chéquier"]},
+  {titre:"Carte Faida Mastercard",cat:"Cartes bancaires",contenu:"La carte Faida Mastercard d'Exim Bank est une carte de débit sans frais annuels. Elle permet des retraits dans plus de 100 000 ATM à l'international, des paiements chez plus de 24 millions de commerçants, les paiements sans contact (contactless) et les achats en ligne sécurisés. Le code PIN peut être modifié directement en ATM Exim Bank. En cas de perte ou vol, contacter immédiatement la banque au 21 35 15 14 pour opposition. La carte est également accessible sans compte bancaire via le service Faida mobile.",mots_cles:["carte Faida","Mastercard","débit","ATM","sans frais","contactless","paiement en ligne","opposition","PIN","vol","perte"]},
+  {titre:"Transferts Internationaux",cat:"Transferts",contenu:"Exim Bank Djibouti propose des transferts internationaux SWIFT rapides et compétitifs. Les ordres sont traités le jour même. La copie SWIFT est disponible sous 24 heures maximum. Le bénéficiaire reçoit les fonds sous 48 heures maximum. La banque offre les meilleurs taux en euro du marché djiboutien et des frais réduits. Les virements internes (entre comptes Exim Bank) sont disponibles 24h/24 via application mobile et Internet Banking.",mots_cles:["transfert international","SWIFT","virement","48 heures","taux euro","frais réduits","diaspora","envoi argent"]},
+  {titre:"Services Digitaux",cat:"Services digitaux",contenu:"Exim Bank Djibouti offre une solution digitale complète. Application mobile (Google Play & App Store) : consultation solde/transactions, virements, instructions permanentes, demande chéquier, opposition chèque, localisation ATM/agences, relevés en PDF/Excel. Internet Banking : retail.eximban-dj.com (particuliers) et corporate.eximbank-dj.com (entreprises). L'inscription se fait en agence. Services additionnels : WhatsApp Banking et alertes SMS pour chaque transaction. Contact app : customerservicedj@eximbank-dj.com ou +253-77666969.",mots_cles:["application mobile","Internet Banking","Android","iOS","solde","virement","relevé PDF","ATM","WhatsApp Banking","SMS","digital"]},
+  {titre:"Crédits et Prêts",cat:"Crédits & Prêts",contenu:"Exim Bank Djibouti propose des solutions de financement pour particuliers et entreprises. Prêt consommation : finance projets personnels ou dépenses imprévues, taux compétitifs, modalités flexibles. Crédit auto (prêt véhicule) : financement de tout véhicule (citadine, berline, SUV), procédures rapides, taux attractifs, devis gratuit au 21 35 15 14 ou contact@eximbank-dj.com. Pour entreprises : Collateral Finance (financement de stock en zone franche — Exim Bank est pionnier à Djibouti). Conditions personnalisées par un conseiller.",mots_cles:["prêt","crédit","consommation","auto","véhicule","financement","emprunt","collateral finance","taux"]},
+  {titre:"Services Entreprises & Zone Franche",cat:"Entreprises",contenu:"Exim Bank Djibouti offre des solutions bancaires pour les professionnels et entreprises. Services : compte courant professionnel, Collateral Finance pour marchandises en zone franche, plateforme DPCS pour paiement en ligne des frais portuaires (frais de port, Sea Shipping Line, douanes, Free-Zone, entrepôts). Agence dédiée dans la DIFTZ (Djibouti International Free Trade Zone). Internet Banking Corporate sur corporate.eximbank-dj.com. Transferts internationaux facilitités pour import/export.",mots_cles:["entreprise","PME","DPCS","zone franche","DIFTZ","Collateral Finance","financement stock","portuaire","import export","corporate"]},
+  {titre:"Contacts et Agences",cat:"Contacts",contenu:"Exim Bank Djibouti dispose de 3 agences au pays et d'un bureau de représentation à Addis-Abeba (Éthiopie). Téléphone principal : 21 35 15 14. Service client direct : +253 77 66 69 69. Email général : contact@eximbank-dj.com. Email service client : customerservicedj@eximbank-dj.com. Site web : www.eximbank-dj.com. Adresse siège : Av. G. Clémenceau, Bâtiment Ougoul, Djibouti. Adresse enregistrée : Avenue Mohamed Farar Dirir. Les horaires exacts sont à vérifier auprès de la banque.",mots_cles:["contact","téléphone","email","adresse","agence","horaires","service client","Djibouti","Addis-Abeba"]}
+];
+
+const sources=[
+  {icon:"🌐",name:"Site officiel Exim Bank Djibouti",url:"www.eximbank-dj.com",rel:"Source primaire — produits et services",score:0.95},
+  {icon:"📖",name:"Wikipedia — Exim Bank (Djibouti)",url:"en.wikipedia.org/wiki/Exim_Bank_(Djibouti)",rel:"Données historiques et institutionnelles",score:0.90},
+  {icon:"💼",name:"LinkedIn — Exim Bank (Djibouti) S.A",url:"dj.linkedin.com/company/eximbank-dj",rel:"Réseaux sociaux officiels — produits & actualités",score:0.87},
+  {icon:"📱",name:"Google Play Store",url:"play.google.com/store/apps/details?id=com.ebdjibouti.personal",rel:"Description officielle application mobile",score:0.93},
+  {icon:"🏛️",name:"Chambre de Commerce de Djibouti (CCD)",url:"ccd.dj/annuaire/?sid=487",rel:"Annuaire officiel — coordonnées",score:0.88},
+  {icon:"🏭",name:"DIFTZ — Zone Franche Djibouti",url:"diftz.dj",rel:"Présence Exim Bank dans la zone franche",score:0.90},
+  {icon:"🔍",name:"ZoomInfo — Exim Bank Djibouti",url:"zoominfo.com",rel:"Services digitaux & WhatsApp Banking",score:0.72}
+];
+
+const analyses=[
+  {icon:"🔥",title:"Top Questions Fréquentes (estimé)",items:["Solde & historique (≈35% des requêtes)","Ouverture de compte (≈20%)","Transferts locaux/internationaux (≈18%)","Carte Faida — infos & incidents (≈15%)","Prêts et crédits (≈12%)"]},
+  {icon:"🤖",title:"Opportunités d'Automatisation",items:["Consultation de solde 24h/24 automatisée","Envoi de relevé en PDF par WhatsApp","Simulateur de prêt interactif en chat","Localisation agence/ATM par GPS","Notifications proactives (solde bas, fraude)","Onboarding client guidé par chatbot"]},
+  {icon:"💡",title:"Améliorations Recommandées",items:["Publier tarifs/frais exacts sur site public","Créer FAQ officielle sur le site web","Rendre horaires agences visibles en ligne","Clarifier procédure opposition carte","Publier conditions de prêt (taux, durée, montant max)"]},
+  {icon:"📱",title:"Cas d'Usage Chatbot WhatsApp",items:["Support client 24h/24 hors horaires agence","FAQ instantanée sur produits/services","Assistance urgente perte/vol carte","Prise de rendez-vous conseiller","Simulation prêt en temps réel","Réclamations et suivi de dossiers","Onboarding nouveaux clients guidé"]},
+  {icon:"⚠️",title:"Données À Vérifier Manuellement",items:["Horaires exacts des 3 agences","Adresses complètes des 3 agences","Taux d'intérêt épargne en vigueur","Taux & conditions prêts (conso, auto)","Dépôt minimum ouverture compte","Documents exacts requis","Fonctionnalités WhatsApp Banking","Frais SMS alertes (gratuit/payant)","Délai remplacement carte opposée","Numéro urgence carte (hors heures ouv.)"]},
+  {icon:"📈",title:"ROI Estimé du Chatbot",items:["Réduction 40-60% appels routiniers entrants","Service disponible 24h/24 sans coût additionnel","Réponse <3 secondes vs attente téléphonique","Upselling automatique lors de questions produits","Collecte données besoins clients non exprimés","Image de marque modernisée et digitalisée"]}
+];
+
+function buildTable(){
+  document.getElementById("table-body").innerHTML=intents.map(i=>`
+    <tr>
+      <td>${i.id}</td>
+      <td><span class="cat-badge">${i.cat}</span></td>
+      <td><code style="font-size:0.72rem;color:#0A2342;background:#EFF6FF;padding:2px 7px;border-radius:5px">${i.tag}</code></td>
+      <td style="max-width:170px">${i.q}</td>
+      <td style="max-width:260px;font-size:0.78rem;line-height:1.5;white-space:pre-line">${i.r}</td>
+      <td><span class="conf-badge"><span class="conf-dot" style="background:${i.conf>=0.95?'#22C55E':i.conf>=0.85?'#F59E0B':'#EF4444'}"></span>${Math.round(i.conf*100)}%</span></td>
+      <td><span class="verify-badge ${i.av?'verify-yes':'verify-no'}">${i.av?'⚠️ Oui':'✅ Non'}</span></td>
+      <td style="font-size:0.75rem;color:#64748B">${i.src}</td>
+    </tr>`).join('');
+}
+
+function buildFAQ(){
+  document.getElementById("faq-grid").innerHTML=intents.map(i=>`
+    <div class="faq-card" onclick="this.classList.toggle('expanded')">
+      <div class="faq-header"><span class="faq-intent">${i.tag}</span><span class="expand-icon">+</span></div>
+      <div class="faq-q">${i.q}</div>
+      <div class="faq-r">${i.r}</div>
+      <div class="faq-patterns">
+        <div class="faq-patterns-title">Variantes reconnues :</div>
+        <div class="pattern-chips">${(i.patterns||[]).map(p=>`<span class="chip">"${p}"</span>`).join('')||'<span class="chip" style="color:#999">Fallback universel</span>'}</div>
+      </div>
+    </div>`).join('');
+}
+
+function buildJSON(){
+  const data={metadata:{banque:"Exim Bank Djibouti SA",version:"1.0",date:"2025-04-15",usage:"WassapIA WhatsApp Chatbot"},intents:intents.map(i=>({tag:i.tag,categorie:i.cat,patterns:i.patterns,responses:[i.r],context:"customer_support",confidence:i.conf,a_verifier:i.av}))};
+  document.getElementById("json-display").textContent=JSON.stringify(data,null,2);
+}
+
+function buildRAG(){
+  document.getElementById("rag-container").innerHTML=ragBlocks.map(b=>`
+    <div class="rag-card">
+      <div class="rag-title">📄 ${b.titre}<span class="rag-cat">${b.cat}</span></div>
+      <div class="rag-content">${b.contenu}</div>
+      <div class="rag-keywords">${b.mots_cles.map(k=>`<span class="kw">${k}</span>`).join('')}</div>
+    </div>`).join('');
+}
+
+function buildScenarios(){
+  document.getElementById("scenarios-list").innerHTML=scenarios.map((s,idx)=>`
+    <div class="scenario-item" onclick="loadScenario(${idx})" id="sc-${idx}">
+      <span class="sc-type ${s.type}">${s.type==='complex'?'⚠️ Complexe':s.type==='info'?'ℹ️ Info':'✅ Normal'}</span>
+      <div class="sc-label">${s.label}</div>
+      <div class="sc-q">"${s.q}"</div>
+    </div>`).join('');
+}
+
+function buildSources(){
+  document.getElementById("sources-container").innerHTML=sources.map(s=>`
+    <div class="source-card">
+      <div class="source-icon">${s.icon}</div>
+      <div style="flex:1"><div class="source-name">${s.name}</div><div class="source-url">${s.url}</div><div class="source-rel">${s.rel}</div></div>
+      <div class="score-bar">
+        <div class="score-track"><div class="score-fill" style="width:${s.score*100}%;background:${s.score>=0.9?'#22C55E':s.score>=0.8?'#F59E0B':'#EF4444'}"></div></div>
+        <span class="score-val">${Math.round(s.score*100)}%</span>
+      </div>
+    </div>`).join('');
+}
+
+function buildAnalysis(){
+  document.getElementById("analysis-grid").innerHTML=analyses.map(a=>`
+    <div class="analysis-card">
+      <div class="analysis-card-icon">${a.icon}</div>
+      <div class="analysis-card-title">${a.title}</div>
+      <ul>${a.items.map(i=>`<li>${i}</li>`).join('')}</ul>
+    </div>`).join('');
+}
+
+function showSection(id,btn){
+  document.querySelectorAll('.section').forEach(s=>s.classList.add('hidden'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(`section-${id}`).classList.remove('hidden');
+  btn.classList.add('active');
+}
+
+function filterTable(q){
+  document.querySelectorAll('#table-body tr').forEach(row=>{
+    row.style.display=row.textContent.toLowerCase().includes(q.toLowerCase())?'':'none';
+  });
+}
+
+function copyJson(e){
+  navigator.clipboard.writeText(document.getElementById("json-display").textContent);
+  e.target.textContent='✅ Copié !';
+  setTimeout(()=>e.target.textContent='📋 Copier JSON',2000);
+}
+
+function loadScenario(idx){
+  document.querySelectorAll('.scenario-item').forEach(e=>e.classList.remove('active'));
+  document.getElementById(`sc-${idx}`).classList.add('active');
+  const sc=scenarios[idx];
+  const intent=intents.find(i=>i.tag===sc.tag)||intents[intents.length-1];
+  const c=document.getElementById("wa-messages");
+  const t=`${new Date().getHours().toString().padStart(2,'0')}:${new Date().getMinutes().toString().padStart(2,'0')}`;
+  c.innerHTML=`
+    <div class="msg msg-bot">👋 Bonjour ! Bienvenue chez <b>Exim Bank Djibouti</b>.<br>Comment puis-je vous aider ?<div class="msg-time">${t}</div></div>
+    <div class="msg msg-user">${sc.q}<div class="msg-time">${t}</div></div>
+    <div class="msg msg-bot" style="background:#f0f9ff">${intent.r}${intent.av?'\n\n<i style="font-size:0.72rem;color:#d97706">⚠️ Info à confirmer avec un conseiller</i>':''}<div class="msg-time">${t}</div></div>`;
+  if(sc.type==='complex'){
+    setTimeout(()=>{
+      c.innerHTML+=`<div class="msg msg-bot" style="background:#fff8e1">💁 Pour votre demande, un conseiller est disponible :\n📞 <b>+253 77 66 69 69</b>\n📧 customerservicedj@eximbank-dj.com<div class="msg-time">${t}</div></div>`;
+      c.scrollTop=c.scrollHeight;
+    },700);
+  }
+  c.scrollTop=c.scrollHeight;
+}
+
+function sendMsg(){
+  const inp=document.getElementById("wa-input-field");
+  const msg=inp.value.trim();if(!msg)return;
+  const c=document.getElementById("wa-messages");
+  const t=`${new Date().getHours().toString().padStart(2,'0')}:${new Date().getMinutes().toString().padStart(2,'0')}`;
+  c.innerHTML+=`<div class="msg msg-user">${msg}<div class="msg-time">${t}</div></div>`;
+  inp.value='';
+  const lower=msg.toLowerCase();
+  let resp=intents[intents.length-1].r;
+  for(const i of intents){
+    if(i.patterns&&i.patterns.some(p=>lower.includes(p.toLowerCase().slice(0,5)))){resp=i.r;break;}
+  }
+  setTimeout(()=>{c.innerHTML+=`<div class="msg msg-bot">${resp}<div class="msg-time">${t}</div></div>`;c.scrollTop=c.scrollHeight;},800);
+  c.scrollTop=c.scrollHeight;
+}
+
+buildTable();buildFAQ();buildJSON();buildRAG();buildScenarios();buildSources();buildAnalysis();
+</script>
+</body>
+</html>
